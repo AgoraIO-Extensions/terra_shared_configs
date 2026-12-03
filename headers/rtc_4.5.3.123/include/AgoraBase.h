@@ -758,42 +758,49 @@ enum ERROR_CODE_TYPE {
    * 1501: Video Device Module: The camera is not authorized.
    */
   ERR_VDM_CAMERA_NOT_AUTHORIZED = 1501,
-
-  // Video Effect (Beauty) errors: 1700~1799
   /**
-   * 1700: The video effect asset is invalid. The asset bundle may be corrupted,
-   * the configuration file cannot be parsed, or required fields are missing.
+   * 2007: Audio Device Module: An error occurs in starting the application loopback.
+   *
+   * @technical preview
    */
-  ERR_VIDEOEFFECT_ASSET_INVALID = 1700,
+  ERR_ADM_APPLICATION_LOOPBACK = 2007,
   /**
-   * 1701: Failed to save the video effect configuration. The file write
-   * operation failed, possibly due to insufficient disk space or permission issues.
+   * 2008: Audio Device Module: The application loopback was stopped unexpectedly, typically due to the application exiting or the user disabling loopback.
+   *
+   * @technical preview
    */
-  ERR_VIDEOEFFECT_SAVE_FAILED = 1701,
+  ERR_ADM_APPLICATION_LOOPBACK_STOPPED = 2008,
   /**
-   * 1702: The video effect engine is in an invalid state. The beauty processing
-   * engine is not initialized or the render engine instance does not exist.
+   * 2009: Audio Device Module: An error occurred while starting the system loopback. 
+   * This may be due to system restrictions, device conflicts, or other internal errors.
+   *
+   * @technical preview
    */
-  ERR_VIDEOEFFECT_ENGINE_INVALID = 1702,
+  ERR_ADM_SYSTEM_LOOPBACK = 2009,
   /**
-   * 1704: The target video effect node is not active. Call
-   * addOrUpdateVideoEffect to activate the node first.
+   * 2010: Audio Device Module: The system loopback was stopped unexpectedly, typically due to the user disabling loopback or a system error occurred.
+   *
+   * @technical preview
    */
-  ERR_VIDEOEFFECT_NODE_NOT_ACTIVE = 1704,
+  ERR_ADM_SYSTEM_LOOPBACK_STOPPED = 2010,
   /**
-   * 1705: The video effect parameter is invalid. For example, the nodeId,
-   * actionId, option, or key is invalid or empty.
+   * 2011: Audio Device Module: No permission to start the loopback.
+   *
+   * @technical preview
    */
-  ERR_VIDEOEFFECT_INVALID_PARAM = 1705,
+  ERR_ADM_LOOPBACK_NO_PERMISSION = 2011,
   /**
-   * 1706: The video effect is not supported on this device.
-   */
-  ERR_VIDEOEFFECT_NOT_SUPPORTED = 1706,
+   * 2012: Audio Device Module: Silent detected in loopback.
+   *
+   * @technical preview
+    */
+  ERR_ADM_LOOPBACK_SILENT_DETECTED = 2012,
   /**
-   * 1707: The video effect bundle path is invalid. The path is empty or
-   * does not exist on the file system.
+   * 2013: Audio Device Module: Silent recovered in loopback.
+   *
+   * @technical preview
    */
-  ERR_VIDEOEFFECT_INVALID_BUNDLE_PATH = 1707,
+  ERR_ADM_LOOPBACK_SILENT_RECOVERED = 2013,
 };
 
 enum LICENSE_ERROR_TYPE {
@@ -5034,7 +5041,7 @@ struct FaceShapeAreaOptions {
     FACE_SHAPE_AREA_NONE = -1,
     /** 
      * Head Scale, reduces the size of the head. 
-     * The value range is [0, 100]. The default value is 0.
+     * The value range is [0, 100]. The default value is 50.
      * The larger the value, the stronger the head reduction effect.
      */
     FACE_SHAPE_AREA_HEADSCALE = 100,
@@ -5051,10 +5058,9 @@ struct FaceShapeAreaOptions {
      */
     FACE_SHAPE_AREA_FACECONTOUR = 102,
     /** 
-     * Face Length, adjusts the vertical length of the face.
+     * Face Length, adjusts the length of the face.
      * The value range is [-100, 100]. The default value is 0.
-     * Positive values elongate the face, while negative values shorten it for a rounder appearance.
-     * The larger the absolute value, the stronger the effect.
+     * The larger the absolute value, the stronger the face length effect, negative values indicate the opposite direction.
      */
     FACE_SHAPE_AREA_FACELENGTH = 103,
     /** 
@@ -5089,14 +5095,8 @@ struct FaceShapeAreaOptions {
     */
     FACE_SHAPE_AREA_CHIN = 108,
     /** 
-     * Face Small, reduces the overall face size for a slimmer appearance.
-     * The value range is [0, 100]. The default value is 0.
-     * The larger the value, the more pronounced the overall face size reduction effect.
-     */
-    FACE_SHAPE_AREA_FACESMALL = 109,
-    /** 
      * Eye Scale, adjusts the size of the eyes.
-     * The value range is [0, 100]. The default value is 0.
+     * The value range is [0, 100]. The default value is 50.
      * The larger the value, the stronger the eye size effect.
      */
     FACE_SHAPE_AREA_EYESCALE = 200,
@@ -5143,12 +5143,6 @@ struct FaceShapeAreaOptions {
      */
     FACE_SHAPE_AREA_EYEOUTERCORNER = 206,
     /** 
-     * Eye Angle, adjusts the tilt angle of the eyes (cat-eye effect).
-     * The value range is [-100, 100]. The default value is 0.
-     * The larger the value, the more the outer corners of the eyes are lifted upward.
-     */
-    FACE_SHAPE_AREA_EYEANGLE = 207,
-    /** 
      * Nose Length, adjusts the length of the nose. 
      * The value range is [-100, 100]. The default value is 0.
      */
@@ -5162,7 +5156,7 @@ struct FaceShapeAreaOptions {
     FACE_SHAPE_AREA_NOSEWIDTH = 301,
     /** 
      * Nose Wing, adjusts the size of the nose wings.
-     * The value range is [0, 100]. The default value is 0.
+     * The value range is [0, 100]. The default value is 10.
      * The larger the value, the stronger the nose wing effect.
      * @since v4.6.0
      */
@@ -5176,28 +5170,28 @@ struct FaceShapeAreaOptions {
     FACE_SHAPE_AREA_NOSEROOT = 303,
     /** 
      * Nose Bridge, adjusts the size of the nose bridge.
-     * The value range is [0, 100]. The default value is 0.
+     * The value range is [0, 100]. The default value is 50.
      * The larger the value, the stronger the nose bridge effect.
      * @since v4.6.0
      */
     FACE_SHAPE_AREA_NOSEBRIDGE = 304,
     /** 
      * Nose Tip, adjusts the size of the nose tip.
-     * The value range is [0, 100]. The default value is 0.
+     * The value range is [0, 100]. The default value is 50.
      * The larger the value, the stronger the nose tip effect.
      * @since v4.6.0
      */
     FACE_SHAPE_AREA_NOSETIP = 305,
     /** 
      * Nose General, adjusts the overall size of the nose.
-     * The value range is [-100, 100]. The default value is 0.
+     * The value range is [-100, 100]. The default value is 50.
      * The larger the absolute value, the stronger the nose general effect, negative values indicate the opposite direction.
      * @since v4.6.0
      */
     FACE_SHAPE_AREA_NOSEGENERAL = 306,
     /** 
      * Mouth Scale, adjusts the size of the mouth.
-     * The value range is [-100, 100]. The default value is 0.
+     * The value range is [-100, 100]. The default value is 20.
      * The larger the absolute value, the stronger the mouth size effect, negative values indicate the opposite direction.
      * @since v4.6.0
      */
@@ -5211,7 +5205,7 @@ struct FaceShapeAreaOptions {
     FACE_SHAPE_AREA_MOUTHPOSITION = 401,
     /** 
      * Mouth Smile, adjusts the degree of the mouth's smile.
-     * The value range is [0, 100]. The default value is 0.
+     * The value range is [0, 100]. The default value is 30.
      * The larger the value, the stronger the mouth smile effect.
      * @since v4.6.0
      */
@@ -5576,6 +5570,82 @@ struct AudioTrackConfig {
   bool enableAudioProcessing;
 
   AudioTrackConfig() : enableLocalPlayback(true),enableAudioProcessing(false) {}
+};
+
+/**
+ * The type of loopback audio source mode
+ *
+ * @technical preview
+ */
+enum LOOPBACK_AUDIO_TRACK_TYPE {
+  /** 
+   * 0: loopback the whole system
+   */
+  LOOPBACK_SYSTEM = 0,
+  /** 
+   * 1: loopback the whole system exclude self
+   */
+  LOOPBACK_SYSTEM_EXCLUDE_SELF = 1,
+  /** 
+   * 2: loopback the specific application
+   */
+  LOOPBACK_APPLICATION = 2,
+  /** 
+   * 3: loopback the specific process
+   */
+  LOOPBACK_PROCESS = 3,
+};
+
+/**
+ * Defines options for a custom loopback audio track.
+ *
+ * @technical preview
+ */
+struct LoopbackAudioTrackConfig {
+  /**
+   * Specifies the loopback source type.
+   * Possible values are defined by LOOPBACK_AUDIO_TRACK_TYPE (e.g., system audio, specific application, or process).
+   * Default: LOOPBACK_SYSTEM.
+   */
+  LOOPBACK_AUDIO_TRACK_TYPE loopbackType;
+
+  /**
+   * Initial playback volume for the loopback audio, valid in the range [0, 400].
+   * 0: mute; 100: original volume; 400: maximum amplified volume.
+   * Default is 100.
+   */
+  int volume;
+
+  /**
+   * Playback device name to capture loopback audio from.
+   *
+   * Platform-specific notes:
+   * - **Windows:** Not supported for now. The `deviceName` parameter is ignored on Windows.
+   * - **macOS:** For `LOOPBACK_SYSTEM` or `LOOPBACK_SYSTEM_EXCLUDE_SELF`, if set, uses the named virtual device; if NULL, uses the default.
+   *   For `LOOPBACK_APPLICATION` and `LOOPBACK_PROCESS`, ignored.
+   *
+   * If set, the name must exactly match the target playback device.
+   * Set to NULL to use the platform default selection.
+   */
+  const char* deviceName;
+
+  /**
+   * Name of the application to capture audio from.
+   * Only used if loopbackType is LOOPBACK_APPLICATION; otherwise ignored.
+   * Must be an exact, case-sensitive match of the application name.
+   * Set to NULL if not capturing a specific application.
+   */
+  const char* appName;
+
+  /**
+   * Process ID of the target application to capture audio from.
+   * Only used if loopbackType is LOOPBACK_PROCESS; otherwise ignored.
+   * Default is -1.
+   */
+  unsigned int processId;
+
+  LoopbackAudioTrackConfig()
+    : loopbackType(LOOPBACK_SYSTEM), volume(100), deviceName(NULL), appName(NULL), processId(-1) {}
 };
 
 /**

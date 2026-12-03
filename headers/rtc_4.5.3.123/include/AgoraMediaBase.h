@@ -495,19 +495,19 @@ enum VIDEO_PIXEL_FORMAT {
    */
   VIDEO_TEXTURE_OES = 11,
   /*
-  12: pixel format for iOS/macOS CVPixelBuffer NV12
+  12: pixel format for iOS CVPixelBuffer NV12
   */
   VIDEO_CVPIXEL_NV12 = 12,
   /*
-  13: pixel format for iOS/macOS CVPixelBuffer I420
+  13: pixel format for iOS CVPixelBuffer I420
   */
   VIDEO_CVPIXEL_I420 = 13,
   /*
-  14: pixel format for iOS/macOS CVPixelBuffer BGRA
+  14: pixel format for iOS CVPixelBuffer BGRA
   */
   VIDEO_CVPIXEL_BGRA = 14,
   /**
-  15: pixel format for iOS/macOS CVPixelBuffer P010(10bit NV12)
+  15: pixel format for iOS CVPixelBuffer P010(10bit NV12)
   */
   VIDEO_CVPIXEL_P010 = 15,
   /**
@@ -790,8 +790,7 @@ struct ExternalVideoFrame {
         fillAlphaBuffer(false),
         alphaStitchMode(NO_ALPHA_STITCH),
         d3d11Texture2d(NULL),
-        textureSliceIndex(0),
-        pixelBuffer(NULL){}
+        textureSliceIndex(0){}
 
   /**
    * The EGL context type.
@@ -906,16 +905,13 @@ struct ExternalVideoFrame {
    */
   float matrix[16];
   /**
-   * The MetaData buffer.
-   * The default value is NULL.
-   * @note The default maximum metadata size is 1024 bytes. If the input size exceeds the current
-   * metadata limit, the SDK truncates the payload to the effective limit.
+   * [Texture related parameter] The MetaData buffer.
+   *  The default value is NULL
    */
   uint8_t* metadataBuffer;
   /**
-   * The MetaData size.
-   * The default value is 0.
-   * @note The default maximum metadata size is 1024 bytes.
+   * [Texture related parameter] The MetaData size.
+   *  The default value is 0
    */
   int metadataSize;
   /**
@@ -959,9 +955,6 @@ struct ExternalVideoFrame {
    * The ColorSpace of the video frame.
    */
   ColorSpace colorSpace;
-
-  /** [For iOS and macOS only] CVPixelBufferRef used with VIDEO_BUFFER_TEXTURE. */
-  void* pixelBuffer;
 };
 
 /**
@@ -1044,17 +1037,13 @@ struct VideoFrame {
    */
   int avsync_type;
   /**
-   * The MetaData buffer.
-   * The default value is NULL.
-   * @note This buffer is only guaranteed to be valid during the current callback. If you need to
-   * use it asynchronously or after the callback returns, make a copy first.
+   * [Texture related parameter] The MetaData buffer.
+   *  The default value is NULL
    */
   uint8_t* metadata_buffer;
   /**
-   * The MetaData size.
-   * The default value is 0.
-   * @note This size is only meaningful while `metadata_buffer` is valid during the current
-   * callback.
+   * [Texture related parameter] The MetaData size.
+   *  The default value is 0
    */
   int metadata_size;
   /**
@@ -1785,9 +1774,6 @@ class IVideoFrameObserver {
    * `videoFrame` parameter in this callback.
    *
    * @note This callback does not support sending processed RGBA video data back to the SDK.
-   * @note If your business logic requires metadata to stay synchronized with the current decoded
-   * frame, prefer reading the metadata carried in `videoFrame` instead of consuming it from a
-   * separate metadata observer callback.
    *
    * @param channelId The channel name
    * @param remoteUid ID of the remote user who sends the current video frame.

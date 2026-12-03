@@ -562,9 +562,9 @@ struct RemoteVideoStats {
    */
   int publishDuration;
   /**
-   * The quality of the remote video stream in the reported interval.
-   * The quality is determined by the Agora real-time video MOS (Mean Opinion Score) measurement method.
-   * The return value range is [0, 500].
+   * The quality of the remote video stream in the reported interval. 
+   * The quality is determined by the Agora real-time video MOS (Mean Opinion Score) measurement method. 
+   * The return value range is [0, 500]. 
    * Dividing the return value by 100 gets the MOS score, which ranges from 0 to 5. The higher the score, the better the video quality.
    * @note For textured video data, this parameter always returns 0.
    */
@@ -991,7 +991,13 @@ struct ScreenCaptureSourceInfo {
    */
   int64_t sourceDisplayId;
   ScreenCaptureSourceInfo() : type(ScreenCaptureSourceType_Unknown), sourceId(0), sourceName(nullptr),
-                              processPath(nullptr), sourceTitle(nullptr), primaryMonitor(false), isOccluded(false), minimizeWindow(false), sourceDisplayId(-2) {}
+                              processPath(nullptr), sourceTitle(nullptr), primaryMonitor(false), isOccluded(false), minimizeWindow(false), sourceDisplayId(-2), process_id(0) {}
+
+  /*
+  * The process id of the window
+  */
+  unsigned int process_id;
+
 #else
   ScreenCaptureSourceInfo() : type(ScreenCaptureSourceType_Unknown), sourceId(0), sourceName(nullptr), processPath(nullptr), sourceTitle(nullptr), primaryMonitor(false), isOccluded(false) {}
 #endif
@@ -1141,6 +1147,20 @@ struct ChannelMediaOptions {
    * The custom audio track id. The default value is 0.
    */
   Optional<int> publishCustomAudioTrackId;
+  /**
+   * Whether to publish the loopback audio from a specific source:
+   * - true: Publish the loopback audio from a specific source.
+   * - false: (Default) Do not publish the loopback audio from the specific source.
+   *
+   * @technical preview
+   */
+  Optional<bool> publishLoopbackAudioTrack;
+  /**
+   * The loopback audio track id.
+   *
+   * @technical preview
+   */
+  Optional<int>  publishLoopbackAudioTrackId;
   /**
    * Whether to publish the captured video from a custom source:
    * - `true`: Publish the captured video from a custom source.
@@ -1326,7 +1346,7 @@ struct ChannelMediaOptions {
       SET_FROM(publishCameraTrack);
       SET_FROM(publishSecondaryCameraTrack);
       SET_FROM(publishThirdCameraTrack);
-      SET_FROM(publishFourthCameraTrack);
+      SET_FROM(publishFourthCameraTrack);      
       SET_FROM(publishMicrophoneTrack);
 #if defined(__ANDROID__) || (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || defined(TARGET_OS_MAC)
       SET_FROM(publishScreenCaptureAudio);
@@ -1344,6 +1364,8 @@ struct ChannelMediaOptions {
       SET_FROM(publishLipSyncTrack);
       SET_FROM(publishCustomAudioTrack);
       SET_FROM(publishCustomAudioTrackId);
+      SET_FROM(publishLoopbackAudioTrack);
+      SET_FROM(publishLoopbackAudioTrackId);
       SET_FROM(publishCustomVideoTrack);
       SET_FROM(publishEncodedVideoTrack);
       SET_FROM(publishMediaPlayerAudioTrack);
@@ -1399,6 +1421,8 @@ struct ChannelMediaOptions {
       ADD_COMPARE(publishLipSyncTrack);
       ADD_COMPARE(publishCustomAudioTrack);
       ADD_COMPARE(publishCustomAudioTrackId);
+      ADD_COMPARE(publishLoopbackAudioTrack);
+      ADD_COMPARE(publishLoopbackAudioTrackId);
       ADD_COMPARE(publishCustomVideoTrack);
       ADD_COMPARE(publishEncodedVideoTrack);
       ADD_COMPARE(publishMediaPlayerAudioTrack);
@@ -1457,6 +1481,8 @@ struct ChannelMediaOptions {
         REPLACE_BY(publishLipSyncTrack);
         REPLACE_BY(publishCustomAudioTrack);
         REPLACE_BY(publishCustomAudioTrackId);
+        REPLACE_BY(publishLoopbackAudioTrack);
+        REPLACE_BY(publishLoopbackAudioTrackId);
         REPLACE_BY(publishCustomVideoTrack);
         REPLACE_BY(publishEncodedVideoTrack);
         REPLACE_BY(publishMediaPlayerAudioTrack);
@@ -1855,19 +1881,6 @@ class IRtcEngineEventHandler {
     (void)elapsed;
   }
 
-#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IOS)
-  /**
-   * @Event of the black screen detected.
-   * @param sourceType source type of the orignated video source.
-   * @param reason  The black screen reason.
-   * @technical preview
-   */
-  virtual void onVideoBlackFrameDetected(VIDEO_SOURCE_TYPE source, int reason) {
-    (void)source;
-    (void)reason;
-  }
-#endif
-
   /** Occurs when the first local video frame is published.
    * The SDK triggers this callback under one of the following circumstances:
    * - The local client enables the video module and calls `joinChannel` successfully.
@@ -1919,7 +1932,7 @@ class IRtcEngineEventHandler {
     (void)width;
     (void)height;
     (void)rotation;
-  }
+  }  
 
   /** 
    * @brief Occurs when the local video event occurs.
@@ -2491,7 +2504,7 @@ class IRtcEngineEventHandler {
    *
    * @param uid The ID of the active speaker. A `uid` of 0 means the local user.
    */
-  virtual void onActiveSpeaker(uid_t uid) {
+  virtual void onActiveSpeaker(uid_t uid) { 
     (void)uid;
   }
 
@@ -2852,7 +2865,7 @@ class IRtcEngineEventHandler {
 
   /**
    * Reports the tracing result of video rendering event of the user.
-   *
+   * 
    * @param uid The user ID.
    * @param currentEvent The current event of the tracing result: #MEDIA_TRACE_EVENT.
    * @param tracingInfo The tracing result: #VideoRenderingTracingInfo.
@@ -2975,7 +2988,7 @@ class IRtcEngineEventHandler {
    * @param uid ID of the remote user.
    * @param metadata The pointer of metadata
    * @param length Size of metadata
-   * @technical preview
+   * @technical preview 
    */
   virtual void onAudioMetadataReceived(uid_t uid, const char* metadata, size_t length) {
     (void)uid;
@@ -3920,7 +3933,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    *
    * @param codecInfo An array of the codec cap information: CodecCapInfo.
    * @param size The array size.
-   * @return
+   * @return 
    * 0: Success.
    * < 0: Failure.
    */
@@ -3929,10 +3942,10 @@ class IRtcEngine : public agora::base::IEngineBase {
     /**
    * Queries the score of the current device.
    *
-   * @return
+   * @return 
    * > 0: If the value is greater than 0, it means that the device score has been retrieved and represents the score value.
    * Most devices score between 60-100, with higher scores indicating better performance.
-   *
+   * 
    * < 0: Failure.
    */
   virtual int queryDeviceScore() = 0;
@@ -4783,7 +4796,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    * - < 0: Failure.
    */
   virtual int disableAudio() = 0;
-
+  
   /**
    * Sets the audio parameters and application scenarios.
    *
@@ -5293,7 +5306,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    * Creates a media recorder object and return its pointer.
    *
    * @param info The RecorderStreamInfo object. It contains the user ID and the channel name.
-   *
+   * 
    * @return
    * - The pointer to \ref rtc::IMediaRecorder "IMediaRecorder",
    *   if the method call succeeds.
@@ -5579,7 +5592,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    * - < 0: Failure.
    */
   virtual int setAudioMixingPlaybackSpeed(int speed) = 0;
-
+  
   /**
    * Gets the volume of audio effects.
    *
@@ -6166,8 +6179,8 @@ class IRtcEngine : public agora::base::IEngineBase {
 
   /** Changes the voice formant ratio for local speaker.
 
-  @param formantRatio The voice formant ratio. The value ranges between -1.0 and 1.0.
-  The lower the value, the deeper the sound, and the higher the value, the more it
+  @param formantRatio The voice formant ratio. The value ranges between -1.0 and 1.0. 
+  The lower the value, the deeper the sound, and the higher the value, the more it 
   sounds like a child. The default value is 0.0 (the local user's voice will not be changed).
 
   @return
@@ -7579,12 +7592,12 @@ class IRtcEngine : public agora::base::IEngineBase {
    * - < 0: Failure.
    */
   virtual int updateScreenCapture(const ScreenCaptureParameters2& captureParams) = 0;
-
+    
    /**
    * Queries the ability of screen sharing to support the maximum frame rate.
    *
    * @since v4.2.0
-   *
+   * 
    * @return
    * - 0: support 15 fps, Low devices.
    * - 1: support 30 fps, Usually low - to mid-range devices.
@@ -7595,11 +7608,11 @@ class IRtcEngine : public agora::base::IEngineBase {
 
   /**
    * Query all focal attributes supported by the camera.
-   *
+   * 
    * @param focalLengthInfos The camera supports the collection of focal segments.Ensure the size of array is not less than 8.
-   *
+   * 
    * @param size The camera supports the size of the focal segment set. Ensure the size is not less than 8.
-   *
+   * 
    * @return
    * - 0: Success.
    * - < 0: Failure..
@@ -7645,7 +7658,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    * - ERR_NOT_INITIALIZED (7): You have not initialized IRtcEngine when set screencapture scenario.
    */
   virtual int setScreenCaptureScenario(SCREEN_SCENARIO_TYPE screenScenario) = 0;
-
+  
   /**
    * Stops the screen sharing.
    *
@@ -7881,7 +7894,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    * Stop sharing the screen.
    *
    * After calling `startScreenCapture`, you can call this method to stop sharing the first screen.
-   *
+   * 
    * @param sourceType source type of screen. See #VIDEO_SOURCE_TYPE.
    * @return
    * - 0: Success.
@@ -8136,10 +8149,6 @@ class IRtcEngine : public agora::base::IEngineBase {
    @note
    - Call this method before the `joinChannel` method.
    - This method applies to the `LIVE_BROADCASTING` channel profile.
-   - If your receiving-side logic requires metadata to stay synchronized with the current decoded
-   frame, and you send external video frames to the SDK while also implementing the video frame
-   observer, prefer attaching metadata to `pushVideoFrame` and reading it back from
-   `onRenderVideoFrame`, instead of relying on this observer callback.
 
    @param observer IMetadataObserver.
    @param type The metadata type. See \ref IMetadataObserver::METADATA_TYPE "METADATA_TYPE". The SDK supports VIDEO_METADATA (0) only for now.
@@ -8488,7 +8497,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    * "IDirectCdnStreamingEventHandler".
    * @param publishUrl The url of the cdn used to publish the stream.
    * @param options The direct cdn streaming media options: DirectCdnStreamingMediaOptions.
-   * This API must pass an audio-related option, and temporarily cannot pass more than one.
+   * This API must pass an audio-related option, and temporarily cannot pass more than one. 
    * For video-related options, you can either choose to not pass any, or only one.
    *
    * @return
@@ -8814,7 +8823,7 @@ class IRtcEngine : public agora::base::IEngineBase {
    */
   virtual uint64_t getNtpWallTimeInMs() = 0;
 
-  /**
+  /** 
    * @brief Whether the target feature is available for the device.
    * @since v4.3.0
    * @param type The feature type. See FeatureType.
@@ -8869,17 +8878,19 @@ enum MEDIA_DEVICE_STATE_TYPE {
   /** 2: The device is disabled.
    */
   MEDIA_DEVICE_STATE_DISABLED = 2,
-  
   /** 3: The device is plugged in.
    */
   MEDIA_DEVICE_STATE_PLUGGED_IN = 3,
-  
+
   /** 4: The device is not present.
    */
   MEDIA_DEVICE_STATE_NOT_PRESENT = 4,
   /** 8: The device is unplugged.
    */
-  MEDIA_DEVICE_STATE_UNPLUGGED = 8
+  MEDIA_DEVICE_STATE_UNPLUGGED = 8,
+  /** 9: The system default device changed, but the device is not in use.
+   */
+  MEDIA_DEVICE_STATE_DEFAULT_DEVICE_CHANGED_READY = 9,
 };
 
 enum VIDEO_PROFILE_TYPE {
